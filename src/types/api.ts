@@ -6,6 +6,11 @@ export interface SearchParams {
   type?: "filmer" | "serier";
   genres?: string;
   original_language?: string;
+  review_languages?: string;
+  person?: string;
+  franchise?: string;
+  justwatch_rank?: number;
+  exclude?: string;
   released_after?: string;
   released_before?: string;
   released_after_days_ago?: number;
@@ -38,4 +43,11 @@ export interface Provider {
   name: string;
   slug: string;
   order: number;
+}
+
+export interface Franchise {
+  id: number;
+  name: string;
+  slug: string;
+  titles_count?: number;
 }

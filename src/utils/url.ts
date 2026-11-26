@@ -3,7 +3,7 @@ import { INITIAL_SEARCH_PARAMS } from "@/features/search/constants";
 
 // Helper to check if a value is a comma-separated list
 const isArrayValue = (key: keyof SearchParams) => {
-  return ["providers", "genres", "original_language"].includes(key);
+  return ["providers", "genres", "original_language", "review_languages", "exclude"].includes(key);
 };
 
 // Helper to check if a value is a days_ago field
@@ -67,6 +67,7 @@ export function urlToFilters(searchParams: URLSearchParams): SearchParams {
     switch (key) {
       case "review_score":
       case "review_count":
+      case "justwatch_rank":
 
       case "rating":
         filters[key] = parseNumeric(value);
@@ -79,6 +80,7 @@ export function urlToFilters(searchParams: URLSearchParams): SearchParams {
           value === "aktuelt" ||
           value === "populaert" ||
           value === "populaert_nytt" ||
+          value === "populaert_nytt2" ||
           value === "kommende" ||
           value === "utgivelsesdato" ||
           value === "rating" ||

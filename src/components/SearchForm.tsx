@@ -21,6 +21,53 @@ import Switch from './ui/switch';
 import { RotateCcw } from 'lucide-react';
 import { useProviders } from '@/hooks/useProviders';
 import { ProviderLogo } from './ProviderLogo';
+import { FranchiseSelect } from './FranchiseSelect';
+
+// Text input that applies its value on Enter or blur instead of every
+// keystroke, for values the API rejects while half typed (slugs, IDs).
+function CommitInput({
+  value,
+  onCommit,
+  normalize = (v) => v.trim(),
+  ...props
+}: Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange'> & {
+  value?: string;
+  onCommit: (value: string | undefined) => void;
+  normalize?: (value: string) => string;
+}) {
+  const [draft, setDraft] = React.useState(value ?? '');
+  const [lastValue, setLastValue] = React.useState(value);
+  // Follow outside changes (reset, back/forward navigation)
+  if (value !== lastValue) {
+    setLastValue(value);
+    setDraft(value ?? '');
+  }
+
+  const commit = () => {
+    const next = normalize(draft);
+    setDraft(next);
+    if (next !== (value ?? '')) onCommit(next || undefined);
+  };
+
+  return (
+    <Input
+      {...props}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commit();
+        }
+      }}
+    />
+  );
+}
+
+// "1, 2,,x3" -> "1,2,3"
+const normalizeIds = (value: string) =>
+  value.split(',').map((id) => id.replace(/\D/g, '')).filter(Boolean).join(',');
 
 interface SearchFormProps {
   filters: SearchParams;
@@ -176,6 +223,65 @@ export default function SearchForm({
             max={MAX_RATING}
             step={0.1}
           />
+        </div>
+      </div>
+
+      {/* More filters */}
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">More Filters</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-2">
+            <Label>Franchise</Label>
+            <FranchiseSelect
+              value={filters?.franchise || undefined}
+              onChange={(slug) => handleChange('franchise', slug)}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="filter-person">Person</Label>
+            <CommitInput
+              id="filter-person"
+              placeholder="Person slug, e.g. tom-cruise"
+              value={filters?.person}
+              onCommit={(value) => handleChange('person', value)}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Review Languages</Label>
+            <MultiSelect
+              options={COMMON_LANGUAGES}
+              selected={getSelectedValues(filters?.review_languages)}
+              onChange={handleMultiSelect('review_languages')}
+              placeholder="Select review languages"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="filter-justwatch-rank">Min. JustWatch Rank</Label>
+            <Input
+              id="filter-justwatch-rank"
+              type="number"
+              value={filters?.justwatch_rank || ''}
+              onChange={(e) => handleChange('justwatch_rank', e.target.value ? Number(e.target.value) : undefined)}
+              min={0}
+              max={1000}
+              placeholder="0–1000"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="filter-exclude">Exclude Titles</Label>
+            <CommitInput
+              id="filter-exclude"
+              placeholder="Title IDs, e.g. 123,456"
+              inputMode="numeric"
+              value={filters?.exclude}
+              normalize={normalizeIds}
+              onCommit={(value) => handleChange('exclude', value)}
+            />
+          </div>
         </div>
       </div>
 

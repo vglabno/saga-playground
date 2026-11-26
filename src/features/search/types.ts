@@ -3,10 +3,12 @@ export interface SearchParams {
   providers?: string;
   genres?: string;
   person?: string;
+  franchise?: string;
   sort?:
     | "aktuelt"
     | "populaert"
     | "populaert_nytt"
+    | "populaert_nytt2"
     | "kommende"
     | "utgivelsesdato"
     | "rating"
@@ -21,6 +23,10 @@ export interface SearchParams {
   review_score?: number;
   review_count?: number;
   relevant?: boolean;
+  review_languages?: string;
+  justwatch_rank?: number;
+  // Comma-separated title IDs to leave out
+  exclude?: string;
 
   // Date filters
   released_after?: string;

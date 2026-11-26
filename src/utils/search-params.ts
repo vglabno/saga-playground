@@ -11,6 +11,7 @@ export function toAPISearchParams(params: FrontendSearchParams): APISearchParams
     type: params.type === 'all' ? undefined : params.type,
     genres: params.genres,
     original_language: params.original_language,
+    justwatch_rank: params.justwatch_rank && params.justwatch_rank > 0 ? params.justwatch_rank : undefined,
     vod_date_after_days_ago: params.vod_date_after_days_ago && params.vod_date_after_days_ago > 0 ? params.vod_date_after_days_ago : undefined,
     vod_date_before_days_ago: params.vod_date_before_days_ago && params.vod_date_before_days_ago > 0 ? params.vod_date_before_days_ago : undefined,
     released_after_days_ago: params.released_after_days_ago && params.released_after_days_ago > 0 ? params.released_after_days_ago : undefined,

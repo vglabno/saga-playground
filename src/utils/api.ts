@@ -1,4 +1,4 @@
-import { Provider, SearchParams, TVGuide } from "../types/api";
+import { Franchise, Provider, SearchParams, TVGuide } from "../types/api";
 
 export async function fetchMovies(params: SearchParams, baseUrl: string): Promise<TVGuide> {
   const searchParams = new URLSearchParams();
@@ -33,6 +33,37 @@ export async function fetchProviders(baseUrl: string): Promise<Provider[]> {
   const json = await response.json();
   // Endpoint wraps the list in { data: [...] }; accept a bare array too
   return Array.isArray(json) ? json : json.data ?? [];
+}
+
+interface Paginated<T> {
+  data: T[];
+  meta?: { last_page?: number };
+}
+
+async function fetchJson<T>(url: string, what: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${what}`);
+  }
+  return response.json();
+}
+
+const FRANCHISES_PER_PAGE = 50; // Backend maximum
+
+// Fetches every franchise. The endpoint is paginated (most popular first) and
+// has no search, so all pages are loaded in parallel after the first one.
+export async function fetchFranchises(baseUrl: string): Promise<Franchise[]> {
+  const pageUrl = (page: number) => `${baseUrl}/franchises?per_page=${FRANCHISES_PER_PAGE}&page=${page}`;
+
+  const first = await fetchJson<Paginated<Franchise>>(pageUrl(1), "franchises");
+  const lastPage = first.meta?.last_page ?? 1;
+  const rest = await Promise.all(
+    Array.from({ length: lastPage - 1 }, (_, i) =>
+      fetchJson<Paginated<Franchise>>(pageUrl(i + 2), "franchises")
+    )
+  );
+
+  return [first, ...rest].flatMap((page) => page.data);
 }
 
 // The logo endpoint lacks CORS headers, so requests go through our own
