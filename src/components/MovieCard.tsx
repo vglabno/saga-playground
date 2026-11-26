@@ -22,7 +22,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
 
   return (
     <div
-      className="bg-card rounded-lg shadow-md overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
+      className="bg-card border rounded-lg shadow-md overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
       onClick={handleClick}
     >
       <div className="aspect-2/3 relative">
