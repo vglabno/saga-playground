@@ -1,7 +1,19 @@
-import { DataEntity } from "../types/api";
+import { DataEntity, Provider } from "../types/api";
 import { Star, Clock, Calendar, MessageSquare } from "lucide-react";
 import { BackendImage } from "./BackendImage";
 import { ProviderLogo } from "./ProviderLogo";
+
+// A title has one streamable per offer (subscription, rent, buy, …), so the
+// same provider can appear several times. Keep one per provider, in API order.
+function uniqueProviders(streamables: { provider?: Provider }[] = []): Provider[] {
+  const bySlug = new Map<string, Provider>();
+  for (const { provider } of streamables) {
+    if (provider && !bySlug.has(provider.slug)) bySlug.set(provider.slug, provider);
+  }
+  return [...bySlug.values()].sort(
+    (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name, "nb")
+  );
+}
 
 interface MovieCardProps {
   movie: DataEntity;
@@ -19,6 +31,8 @@ export default function MovieCard({ movie }: MovieCardProps) {
       day: "numeric",
     });
   };
+
+  const providers = uniqueProviders(movie.streamables);
 
   return (
     <div
@@ -76,21 +90,21 @@ export default function MovieCard({ movie }: MovieCardProps) {
           </div>
 
           {/* Streaming Platforms */}
-          {movie.streamables && movie.streamables.length > 0 && (
+          {providers.length > 0 && (
             <div className="pt-2 border-t border-border">
               <p className="text-xs mb-1">Available on:</p>
               <div className="flex flex-wrap gap-2">
-                {movie.streamables.map((platform) => (
+                {providers.map((provider) => (
                   <span
-                    key={platform.id}
+                    key={provider.slug}
                     className="inline-flex items-center gap-1.5 px-2 py-1 bg-primary/10 text-primary text-xs rounded-full"
                   >
                     <ProviderLogo
-                      slug={platform.provider.slug}
-                      name={platform.provider.name}
+                      slug={provider.slug}
+                      name={provider.name}
                       className="h-4 w-4"
                     />
-                    {platform.provider.name}
+                    {provider.name}
                   </span>
                 ))}
               </div>
