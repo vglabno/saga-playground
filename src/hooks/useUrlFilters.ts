@@ -2,6 +2,7 @@ import { useEffect, useCallback } from "react";
 import { useSearchParams } from "react-router";
 import { SearchParams } from "@/features/search/types";
 import { filtersToUrl, urlToFilters } from "../utils/url";
+import { API_PARAM } from "@/context/api-environment";
 
 export function useUrlFilters(initialFilters: SearchParams) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -14,19 +15,31 @@ export function useUrlFilters(initialFilters: SearchParams) {
     return Object.keys(urlFilters).length > 0 ? urlFilters : initialFilters;
   }, [searchParams, initialFilters]);
 
-  // Update URL when filters change
-  const updateFilters = useCallback(
-    (newFilters: SearchParams) => {
-      const urlString = filtersToUrl(newFilters);
-      setSearchParams(urlString, { replace: true });
+  // Replace filter params, keeping the API environment param
+  const setFilterParams = useCallback(
+    (urlString: string, options?: { replace?: boolean }) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(urlString);
+        const api = prev.get(API_PARAM);
+        if (api) next.set(API_PARAM, api);
+        return next;
+      }, options);
     },
     [setSearchParams]
   );
 
+  // Update URL when filters change
+  const updateFilters = useCallback(
+    (newFilters: SearchParams) => {
+      setFilterParams(filtersToUrl(newFilters), { replace: true });
+    },
+    [setFilterParams]
+  );
+
   // Clear all filters
   const clearFilters = useCallback(() => {
-    setSearchParams("");
-  }, [setSearchParams]);
+    setFilterParams("");
+  }, [setFilterParams]);
 
   // Handle browser navigation
   useEffect(() => {

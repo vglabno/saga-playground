@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 interface SwitchProps {
   label: string;
   checked?: boolean;
@@ -36,7 +34,7 @@ export default function Switch({
           } inline-block h-4 w-4 transform rounded-full bg-white transition-transform`}
         />
       </button>
-      <div className="ml-3 text-gray-700 font-medium">{label}</div>
+      <div className="ml-3 text-sm font-medium text-foreground">{label}</div>
     </label>
   );
 }

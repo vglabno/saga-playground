@@ -1,155 +1,162 @@
-import { Label } from "@/components/ui/label";
-import { useAPIEnvironment } from "@/context/api-environment";
-import { Input } from "@/components/ui/input";
-import { useState, useEffect } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
+import { useState, type FormEvent } from "react";
+import { Check, ChevronDown, Globe, Server, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Globe, Server, Settings } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useAPIEnvironment } from "@/context/api-environment";
+import { API_URLS, type APIEnvironment } from "@/config/api";
+import { cn } from "@/lib/utils";
+
+const OPTIONS: { value: APIEnvironment; label: string; Icon: typeof Server }[] = [
+  { value: "production", label: "Production", Icon: Server },
+  { value: "beta", label: "Beta", Icon: Settings },
+  { value: "custom", label: "Custom", Icon: Globe },
+];
+
+// Returns a normalized http(s) URL without trailing slash, or null if invalid.
+function normalizeUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
 
 export function APIEnvironmentToggle() {
-  const { environment, setEnvironment, customUrl, setCustomUrl } = useAPIEnvironment();
-  const [showCustomInput, setShowCustomInput] = useState(environment === "custom");
-  const [inputValue, setInputValue] = useState(customUrl);
-  const [isValid, setIsValid] = useState(true);
+  const { environment, setEnvironment, customUrl, setCustomUrl, baseUrl } = useAPIEnvironment();
+  const [open, setOpen] = useState(false);
+  const [showCustom, setShowCustom] = useState(environment === "custom");
+  const [draftUrl, setDraftUrl] = useState(customUrl);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // Check if URL is valid when it changes
-    if (inputValue) {
-      try {
-        // Check for basic URL validity
-        new URL(inputValue);
-        setIsValid(true);
-      } catch {
-        setIsValid(false);
-      }
-    } else if (environment === "custom") {
-      setIsValid(false);
+  const handleOpenChange = (next: boolean) => {
+    if (next) {
+      // Reset the form to the current state each time the popover opens
+      setShowCustom(environment === "custom");
+      setDraftUrl(customUrl);
+      setError(null);
     }
-  }, [inputValue, environment]);
-
-  // Update inputValue when customUrl changes
-  useEffect(() => {
-    setInputValue(customUrl);
-  }, [customUrl]);
-
-  const handleEnvironmentChange = (value: string) => {
-    setEnvironment(value as "production" | "beta" | "custom");
-    setShowCustomInput(value === "custom");
+    setOpen(next);
   };
 
-  const handleCustomUrlSave = () => {
-    if (isValid) {
-      setCustomUrl(inputValue);
+  const selectOption = (value: APIEnvironment) => {
+    if (value === "custom") {
+      // Only switch once a valid URL is saved
+      setShowCustom(true);
+      return;
     }
+    setShowCustom(false);
+    setEnvironment(value);
+    setOpen(false);
   };
 
-  const getEnvironmentIcon = () => {
-    switch (environment) {
-      case "production":
-        return <Server className="h-4 w-4 mr-2" />;
-      case "beta":
-        return <Settings className="h-4 w-4 mr-2" />;
-      case "custom":
-        return <Globe className="h-4 w-4 mr-2" />;
-      default:
-        return null;
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const url = normalizeUrl(draftUrl);
+    if (!url) {
+      setError("Enter a valid http(s) URL, e.g. https://api.example.com");
+      return;
     }
+    setCustomUrl(url);
+    setOpen(false);
   };
+
+  const current = OPTIONS.find((o) => o.value === environment) ?? OPTIONS[0];
+  const triggerLabel =
+    environment === "custom" ? (customUrl ? hostOf(customUrl) : "Custom (no URL)") : current.label;
+  const activeOption = showCustom ? "custom" : environment;
 
   return (
-    <TooltipProvider>
-      <Card className="shadow-xs">
-        <CardContent className="p-4">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                {getEnvironmentIcon()}
-                <Label htmlFor="api-environment" className="font-medium">API Environment</Label>
-              </div>
-              <Select
-                value={environment}
-                onValueChange={handleEnvironmentChange}
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="max-w-56 gap-2"
+          title={`API: ${baseUrl || "not set"}`}
+        >
+          <current.Icon className="h-4 w-4 shrink-0" />
+          <span className="truncate">{triggerLabel}</span>
+          <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 space-y-3">
+        <div className="space-y-1">
+          <p className="text-sm font-medium">API environment</p>
+          <p className="text-xs text-muted-foreground">Saved in the page URL, so shared links use the same API.</p>
+        </div>
+
+        <div role="radiogroup" aria-label="API environment" className="space-y-1">
+          {OPTIONS.map(({ value, label, Icon }) => {
+            const selected = activeOption === value;
+            const detail = value === "custom" ? (customUrl ? hostOf(customUrl) : "Your own URL") : hostOf(API_URLS[value]);
+            return (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => selectOption(value)}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm transition-colors hover:bg-accent",
+                  selected && "bg-accent"
+                )}
               >
-                <SelectTrigger id="api-environment" className="w-40">
-                  <SelectValue placeholder="Select environment" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="production" className="flex items-center">
-                    <div className="flex items-center">
-                      <Server className="h-4 w-4 mr-2" />
-                      Production
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="beta" className="flex items-center">
-                    <div className="flex items-center">
-                      <Settings className="h-4 w-4 mr-2" />
-                      Beta
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="custom" className="flex items-center">
-                    <div className="flex items-center">
-                      <Globe className="h-4 w-4 mr-2" />
-                      Custom
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+                <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="flex-1 min-w-0">
+                  <span className="block font-medium">{label}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{detail}</span>
+                </span>
+                {environment === value && <Check className="h-4 w-4 shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+
+        {showCustom && (
+          <form onSubmit={handleSubmit} className="space-y-2 border-t pt-3" noValidate>
+            <Label htmlFor="custom-api-url" className="text-xs">
+              Custom API URL
+            </Label>
+            <div className="flex gap-2">
+              <Input
+                id="custom-api-url"
+                autoFocus
+                type="url"
+                inputMode="url"
+                value={draftUrl}
+                onChange={(e) => {
+                  setDraftUrl(e.target.value);
+                  setError(null);
+                }}
+                placeholder="https://api.example.com"
+                aria-invalid={!!error}
+                aria-describedby={error ? "custom-api-url-error" : undefined}
+                className={cn("h-9", error && "border-destructive focus-visible:ring-destructive")}
+              />
+              <Button type="submit" size="sm" className="h-9" disabled={!draftUrl.trim()}>
+                Save
+              </Button>
             </div>
-            
-            {showCustomInput && (
-              <div className="space-y-2">
-                <Label 
-                  htmlFor="custom-api-url" 
-                  className="text-sm text-gray-500"
-                >
-                  Enter your custom API URL:
-                </Label>
-                <div className="flex space-x-2">
-                  <Input
-                    id="custom-api-url"
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="https://api.example.com"
-                    className={`flex-1 ${!isValid ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
-                  />
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button 
-                        onClick={handleCustomUrlSave} 
-                        disabled={!isValid || inputValue === customUrl}
-                        variant="outline"
-                        size="icon"
-                      >
-                        <CheckCircle className={`h-4 w-4 ${isValid && inputValue !== customUrl ? 'text-green-600' : 'text-gray-400'}`} />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {isValid && inputValue !== customUrl 
-                        ? 'Save URL' 
-                        : !isValid 
-                          ? 'Invalid URL' 
-                          : 'URL already saved'}
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-                {!isValid && (
-                  <p className="text-xs text-red-500 mt-1">
-                    Please enter a valid URL (e.g., https://api.example.com)
-                  </p>
-                )}
-                {environment === "custom" && customUrl && isValid && (
-                  <div className="text-xs text-green-600 mt-1 flex items-center">
-                    <CheckCircle className="h-3 w-3 mr-1" />
-                    Using custom API at: {customUrl}
-                  </div>
-                )}
-              </div>
+            {error && (
+              <p id="custom-api-url-error" className="text-xs text-destructive">
+                {error}
+              </p>
             )}
-          </div>
-        </CardContent>
-      </Card>
-    </TooltipProvider>
+          </form>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

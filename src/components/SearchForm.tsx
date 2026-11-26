@@ -234,14 +234,11 @@ export default function SearchForm({
       </div>
 
       {/* Relevant Toggle */}
-      <div className="flex items-center space-x-2">
-        <Switch
-          label="Relevant"
-          checked={filters.relevant}
-          onCheckedChange={(checked) => handleChange('relevant', checked)}
-        />
-        <Label>Relevant</Label>
-      </div>
+      <Switch
+        label="Relevant"
+        checked={filters.relevant}
+        onCheckedChange={(checked) => handleChange('relevant', checked)}
+      />
     </form>
   );
 }
