@@ -119,7 +119,7 @@ export function MultiSelect({
                 {option?.label || value}
                 <button
                   type="button"
-                  className="ml-1 rounded-full outline-none hover:bg-muted"
+                  className="ml-1 rounded-full outline-hidden hover:bg-muted"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();

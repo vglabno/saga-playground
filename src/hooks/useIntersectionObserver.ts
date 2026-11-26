@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 interface UseIntersectionObserverProps {
-  target: React.RefObject<Element>;
+  target: React.RefObject<Element | null>;
   onIntersect: () => void;
   enabled?: boolean;
   threshold?: number;

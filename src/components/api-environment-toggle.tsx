@@ -60,7 +60,7 @@ export function APIEnvironmentToggle() {
 
   return (
     <TooltipProvider>
-      <Card className="shadow-sm">
+      <Card className="shadow-xs">
         <CardContent className="p-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between">

@@ -1,5 +1,5 @@
 import { useEffect, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { SearchParams } from "@/features/search/types";
 import { filtersToUrl, urlToFilters } from "../utils/url";
 

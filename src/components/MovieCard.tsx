@@ -24,7 +24,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
       className="bg-card rounded-lg shadow-md overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
       onClick={handleClick}
     >
-      <div className="aspect-[2/3] relative">
+      <div className="aspect-2/3 relative">
         <BackendImage
           source={movie.poster}
           alt={movie.title}
