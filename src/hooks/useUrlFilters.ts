@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { SearchParams } from "@/features/search/types";
 import { filtersToUrl, urlToFilters } from "../utils/url";
 import { API_PARAM } from "@/context/api-environment";
+import { TITLE_PARAM } from "./useSelectedTitle";
 
 export function useUrlFilters(initialFilters: SearchParams) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,13 +16,16 @@ export function useUrlFilters(initialFilters: SearchParams) {
     return Object.keys(urlFilters).length > 0 ? urlFilters : initialFilters;
   }, [searchParams, initialFilters]);
 
-  // Replace filter params, keeping the API environment param
+  // Replace filter params, keeping the API environment and open title
   const setFilterParams = useCallback(
     (urlString: string, options?: { replace?: boolean }) => {
       setSearchParams((prev) => {
         const next = new URLSearchParams(urlString);
-        const api = prev.get(API_PARAM);
-        if (api) next.set(API_PARAM, api);
+        // Keep params that are not filters
+        for (const key of [API_PARAM, TITLE_PARAM]) {
+          const value = prev.get(key);
+          if (value) next.set(key, value);
+        }
         return next;
       }, options);
     },

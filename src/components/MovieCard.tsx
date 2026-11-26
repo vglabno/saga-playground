@@ -1,28 +1,17 @@
-import { DataEntity, Provider } from "../types/api";
+import { DataEntity } from "../types/api";
 import { Star, Clock, Calendar, MessageSquare } from "lucide-react";
 import { BackendImage } from "./BackendImage";
 import { ProviderLogo } from "./ProviderLogo";
-
-// A title has one streamable per offer (subscription, rent, buy, …), so the
-// same provider can appear several times. Keep one per provider, in API order.
-function uniqueProviders(streamables: { provider?: Provider }[] = []): Provider[] {
-  const bySlug = new Map<string, Provider>();
-  for (const { provider } of streamables) {
-    if (provider && !bySlug.has(provider.slug)) bySlug.set(provider.slug, provider);
-  }
-  return [...bySlug.values()].sort(
-    (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name, "nb")
-  );
-}
+import { uniqueProviders } from "@/utils/providers";
+import { useSelectedTitle } from "@/hooks/useSelectedTitle";
 
 interface MovieCardProps {
   movie: DataEntity;
 }
 
 export default function MovieCard({ movie }: MovieCardProps) {
-  const handleClick = () => {
-    window.open(`https://saga.vg.no/show/${movie.slug}`, "_blank");
-  };
+  const { open } = useSelectedTitle();
+  const handleClick = () => open(movie.slug);
 
   const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString("no-NO", {
@@ -36,8 +25,17 @@ export default function MovieCard({ movie }: MovieCardProps) {
 
   return (
     <div
-      className="bg-card border rounded-lg shadow-md overflow-hidden cursor-pointer transition-transform hover:scale-[1.02]"
+      role="button"
+      tabIndex={0}
+      aria-label={`Show details for ${movie.title}`}
+      className="bg-card border rounded-lg shadow-md overflow-hidden cursor-pointer transition-transform hover:scale-[1.02] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       onClick={handleClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
     >
       <div className="aspect-2/3 relative">
         <BackendImage

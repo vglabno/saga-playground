@@ -51,3 +51,85 @@ export interface Franchise {
   slug: string;
   titles_count?: number;
 }
+
+export interface ImageRef {
+  source: string;
+  image: string;
+}
+
+export interface Streamable {
+  id: number;
+  type: string; // flatrate | rent | buy | free | ads
+  price: number | null;
+  provider: Provider;
+}
+
+export interface Credit {
+  id: number;
+  role: string;
+  character: string | null;
+  person: {
+    id: number;
+    name: string;
+    slug: string;
+    picture?: ImageRef | null;
+  };
+}
+
+export interface TitleReview {
+  source: string;
+  score: string | number | null;
+  normalised_score: number | null;
+  language: string | null;
+  url: string | null;
+  quote: string | null;
+  published_at: string | null;
+}
+
+export interface Episode {
+  id: number;
+  seasonNumber: number | null;
+  episodeNumber: number | null;
+  name: string | null;
+  airsAt: string | null;
+}
+
+export interface Listing {
+  id: number;
+  channel?: { name?: string } | null;
+  episode?: Episode | null;
+  startsAt?: string;
+  endsAt?: string;
+  isLive?: boolean;
+  isRerun?: boolean;
+}
+
+// Response of /titles/{slug}. Streaming links (links, justWatchObject,
+// streamable deeplinks) are also returned but not used.
+export interface TitleDetails {
+  id: number;
+  type: string; // movie | series | sportsTitle
+  slug: string;
+  imdbId: string | null;
+  // Not returned by the API yet. Stored by the backend as "movie/<id>" or "tv/<id>"
+  tmdbId?: string | number | null;
+  title: string;
+  originalTitle: string | null;
+  originalLanguage: string | null;
+  overview: string | null;
+  runtime: number | null;
+  releasedAt: string | null;
+  imdbRating: number | null;
+  imdbVotes: number | null;
+  poster?: ImageRef | null;
+  backdrop?: ImageRef | null;
+  genres?: { id: number; name: string; slug: string }[];
+  franchises?: Franchise[];
+  streamables?: Streamable[];
+  credits?: Credit[];
+  episodes?: Episode[];
+  upcomingListings?: Listing[];
+  reviews?: TitleReview[];
+  vodDate?: string | null;
+  justwatchRank?: number | null;
+}

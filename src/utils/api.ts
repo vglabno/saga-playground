@@ -1,4 +1,4 @@
-import { Franchise, Provider, SearchParams, TVGuide } from "../types/api";
+import { Franchise, Provider, SearchParams, TitleDetails, TVGuide } from "../types/api";
 
 export async function fetchMovies(params: SearchParams, baseUrl: string): Promise<TVGuide> {
   const searchParams = new URLSearchParams();
@@ -33,6 +33,22 @@ export async function fetchProviders(baseUrl: string): Promise<Provider[]> {
   const json = await response.json();
   // Endpoint wraps the list in { data: [...] }; accept a bare array too
   return Array.isArray(json) ? json : json.data ?? [];
+}
+
+export class NotFoundError extends Error {}
+
+export async function fetchTitle(baseUrl: string, slug: string): Promise<TitleDetails> {
+  const response = await fetch(`${baseUrl}/titles/${encodeURIComponent(slug)}`);
+
+  if (response.status === 404) {
+    throw new NotFoundError(`Title "${slug}" not found`);
+  }
+  if (!response.ok) {
+    throw new Error("Failed to fetch title");
+  }
+
+  const json = await response.json();
+  return json.data ?? json;
 }
 
 interface Paginated<T> {
@@ -70,10 +86,10 @@ export async function fetchFranchises(baseUrl: string): Promise<Franchise[]> {
 // function (api/provider-logos/[slug].ts), which fetches
 // <host>/api/logos/providers/<slug> server-side.
 const PROVIDER_LOGO_PROXY = "/api/provider-logos";
-export const PRODUCTION_LOGO_HOST = "https://tvguide.vg.no";
+export const PRODUCTION_SITE_HOST = "https://tvguide.vg.no";
 
 // Frontend host for an API base URL: same URL without the trailing /backend/api.
-export function logoHostFromApiUrl(baseUrl: string): string | null {
+export function siteHostFromApiUrl(baseUrl: string): string | null {
   try {
     const url = new URL(baseUrl);
     const path = url.pathname.replace(/\/+$/, "").replace(/\/backend\/api$/, "");
@@ -97,12 +113,12 @@ async function fetchLogoFromHost(slug: string, host: string): Promise<string | n
 // Tries the API's own host first, since a backend may have no matching
 // frontend deployment, then falls back to production.
 export async function fetchProviderLogo(slug: string, apiBaseUrl: string): Promise<string | null> {
-  const host = logoHostFromApiUrl(apiBaseUrl);
+  const host = siteHostFromApiUrl(apiBaseUrl);
 
-  if (host && host !== PRODUCTION_LOGO_HOST) {
+  if (host && host !== PRODUCTION_SITE_HOST) {
     const logo = await fetchLogoFromHost(slug, host).catch(() => null);
     if (logo) return logo;
   }
 
-  return fetchLogoFromHost(slug, PRODUCTION_LOGO_HOST);
+  return fetchLogoFromHost(slug, PRODUCTION_SITE_HOST);
 }

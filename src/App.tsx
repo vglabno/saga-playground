@@ -11,6 +11,7 @@ import MovieList from "./components/MovieList";
 import FilterActions from "./components/FilterActions";
 import { APIEnvironmentProvider } from "@/context/api-environment";
 import { APIEnvironmentToggle } from "@/components/api-environment-toggle";
+import { TitleDetailsDialog } from "@/components/TitleDetailsDialog";
 
 function MovieSearch() {
   const { filters, updateFilters, clearFilters } = useUrlFilters(INITIAL_SEARCH_PARAMS);
@@ -58,6 +59,7 @@ function MovieSearch() {
           isFetchingNextPage={isFetchingNextPage}
         />
       </main>
+      <TitleDetailsDialog />
     </div>
   );
 }
