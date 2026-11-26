@@ -35,9 +35,10 @@ export async function fetchProviders(baseUrl: string): Promise<Provider[]> {
   return Array.isArray(json) ? json : json.data ?? [];
 }
 
-// Logo requests go through the dev server (see vite.config.ts), which
-// fetches <host>/api/logos/providers/<slug> since that endpoint lacks CORS.
-const PROVIDER_LOGO_PROXY = "/provider-logos";
+// The logo endpoint lacks CORS headers, so requests go through our own
+// function (api/provider-logos/[slug].ts), which fetches
+// <host>/api/logos/providers/<slug> server-side.
+const PROVIDER_LOGO_PROXY = "/api/provider-logos";
 export const PRODUCTION_LOGO_HOST = "https://tvguide.vg.no";
 
 // Frontend host for an API base URL: same URL without the trailing /backend/api.
