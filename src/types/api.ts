@@ -32,3 +32,10 @@ export interface TVGuide {
     // Add other movie/show properties as needed
   }>;
 }
+
+export interface Provider {
+  id: number;
+  name: string;
+  slug: string;
+  order: number;
+}

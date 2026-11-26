@@ -13,6 +13,7 @@ interface MultiSelectProps {
   onChange: (value: string[]) => void;
   placeholder?: string;
   emptyMessage?: string;
+  renderIcon?: (option: FilterOption) => React.ReactNode;
 }
 
 export function MultiSelect({
@@ -21,6 +22,7 @@ export function MultiSelect({
   onChange,
   placeholder = "Select items...",
   emptyMessage = "No items found.",
+  renderIcon,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
@@ -101,6 +103,7 @@ export function MultiSelect({
                     )}>
                       {isSelected && <Check className="h-3 w-3" />}
                     </div>
+                    {renderIcon?.(option)}
                     <span className="truncate">{option.label}</span>
                   </div>
                 );
@@ -115,7 +118,8 @@ export function MultiSelect({
           {selected.map((value) => {
             const option = options.find((opt) => opt.value === value);
             return (
-              <Badge key={value} variant="secondary" className="text-sm">
+              <Badge key={value} variant="secondary" className="gap-1.5 text-sm">
+                {renderIcon?.(option ?? { value, label: value })}
                 {option?.label || value}
                 <button
                   type="button"

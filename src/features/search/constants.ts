@@ -84,28 +84,3 @@ export const COMMON_GENRES: FilterOption[] = [
   { value: "sport", label: "Sport" },
 ];
 
-// Common providers (this should be fetched from the API in a real implementation)
-export const COMMON_PROVIDERS: FilterOption[] = [
-  { value: "netflix", label: "Netflix" },
-  { value: "hbo-max", label: "HBO Max" },
-  { value: "disney-plus", label: "Disney+" },
-  { value: "viaplay", label: "Viaplay" },
-  { value: "amazon-prime-video", label: "Prime Video" },
-  { value: "tv2-play", label: "TV 2 Play" },
-  { value: "apple-tv", label: "Apple TV" },
-  { value: "skyshowtime", label: "SkyShowtime" },
-  { value: "sf-anytime", label: "SF Anytime" },
-  { value: "vg", label: "VG" },
-  { value: "discovery-plus", label: "discovery+" },
-  { value: "nrk-tv", label: "NRK TV" },
-  { value: "strim", label: "Strim" },
-  { value: "filmoteket", label: "Filmoteket" },
-  { value: "britbox", label: "BritBox" },
-  { value: "pluto-tv", label: "Pluto TV" },
-  { value: "rakuten-tv", label: "Rakuten TV" },
-  { value: "blockbuster", label: "Blockbuster" },
-  { value: "curiosity-stream", label: "Curiosity Stream" },
-  { value: "magellantv", label: "MagellanTV" },
-  { value: "paramount-plus", label: "Paramount+" },
-  { value: "youtube-premium", label: "YouTube Premium" },
-];

@@ -6,7 +6,6 @@ import {
 
   COMMON_LANGUAGES,
   COMMON_GENRES,
-  COMMON_PROVIDERS,
   MIN_RATING,
   MAX_RATING,
   
@@ -20,6 +19,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Slider } from './ui/slider';
 import Switch from './ui/switch';
 import { RotateCcw } from 'lucide-react';
+import { useProviders } from '@/hooks/useProviders';
+import { ProviderLogo } from './ProviderLogo';
 
 interface SearchFormProps {
   filters: SearchParams;
@@ -30,6 +31,7 @@ export default function SearchForm({
   filters,
   onSubmit,
 }: SearchFormProps) {
+  const providers = useProviders();
   const [dateMode, setDateMode] = React.useState<Record<string, 'date' | 'days_ago'>>({
     released_after:  'days_ago',
     released_before: 'days_ago',
@@ -103,10 +105,20 @@ export default function SearchForm({
         <div className="space-y-2">
           <Label>Providers</Label>
           <MultiSelect
-            options={COMMON_PROVIDERS}
+            options={providers.data ?? []}
             selected={getSelectedValues(filters?.providers)}
             onChange={handleMultiSelect('providers')}
             placeholder="Select providers"
+            renderIcon={(option) => (
+              <ProviderLogo slug={option.value} name={option.label} className="h-4 w-4" />
+            )}
+            emptyMessage={
+              providers.isLoading
+                ? 'Loading providers…'
+                : providers.isError
+                  ? 'Could not load providers from the API.'
+                  : 'No providers found.'
+            }
           />
         </div>
 

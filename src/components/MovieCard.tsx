@@ -1,6 +1,7 @@
 import { DataEntity } from "../types/api";
 import { Star, Clock, Calendar, MessageSquare } from "lucide-react";
 import { BackendImage } from "./BackendImage";
+import { ProviderLogo } from "./ProviderLogo";
 
 interface MovieCardProps {
   movie: DataEntity;
@@ -82,8 +83,13 @@ export default function MovieCard({ movie }: MovieCardProps) {
                 {movie.streamables.map((platform) => (
                   <span
                     key={platform.id}
-                    className="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full"
+                    className="inline-flex items-center gap-1.5 px-2 py-1 bg-primary/10 text-primary text-xs rounded-full"
                   >
+                    <ProviderLogo
+                      slug={platform.provider.slug}
+                      name={platform.provider.name}
+                      className="h-4 w-4"
+                    />
                     {platform.provider.name}
                   </span>
                 ))}
